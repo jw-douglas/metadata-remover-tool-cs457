@@ -1,4 +1,42 @@
 https://er.educause.edu/articles/2021/6/privacy-implications-of-exif-data
-* EXIF stands for exchangable image file data
-* GPS coordinates can be stored in metadata becasue of EXIF 
+* EXIF stands for exchangeable image file data
+* GPS coordinates can be stored in metadata because of EXIF 
+* No easy way for the photographer to know it is there 
+* Article brings up the issue of profile photos specifically 
+* Most companies already remove it from the data in profile photos
+* Slack was recent as of writing (2021)
+* Start up companies may not bother doing this (minimum viable product)
+* When testing to see if EXIF data is stored, try multiple variants as vendors can store many forms of the photo 
+* Most companies generate a separate thumbnail of the image
+* The original photo with EXIF data probably exists somewhere but the key is how hard is it to access 
+* Brought up an interesting point of using access structures 
 * 
+
+ISO 19115-1:2014 
+
+https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html\
+Follow the OWASP Threat Modeling Procedure: 
+* What do we ask: 
+    * What are we working on?
+    * What can go wrong?
+    * What are we going to do about it?
+    * Did we do a good enough job?
+* Identify the Risks early
+* Model the System
+    * Create a Data Flow Diagram
+* Threat Identification
+    * Identify Threat Categorys that apply (STRIDE): 
+        * Spoofing 
+        * Tampering 
+        * Repudiation 
+        * Information Disclosure 
+        * Denial of Service 
+        * Elevation of Privlages 
+    * Do Before and After? 
+* Response and Mitigation 
+    * Mitigate 
+    * Eliminate
+    * Accept 
+    * Transfer 
+* Review? 
+     * Did we do good enough? 
