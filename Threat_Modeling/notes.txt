@@ -1,0 +1,4 @@
+https://er.educause.edu/articles/2021/6/privacy-implications-of-exif-data
+* EXIF stands for exchangable image file data
+* GPS coordinates can be stored in metadata becasue of EXIF 
+* 
