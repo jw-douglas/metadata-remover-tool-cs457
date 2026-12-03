@@ -40,3 +40,20 @@ Follow the OWASP Threat Modeling Procedure:
     * Transfer 
 * Review? 
      * Did we do good enough? 
+
+Lead to the Capture of John McAfee 
+http://scientificamerican.com/article/mcafees-rookie-mistake
+*December 3 2012 
+    * John McAfee the founder of anti virus company who was on 
+the run from both Spanish and American authorities for a murder 
+and for tax and securites fraud in the US 
+    * Vice Magazine did an article bragging that they were with him 
+    * Photo included did not wipe the metadata dissected by twitter user 
+@simplenomad
+    * Vice later scrubbed the metadata but the damage was done 
+    * mistake admitted and shortly lead to his arrest
+
+
+2016 Harvard Researchers expose Dark Web Vendors 
+
+Spear Phishing
