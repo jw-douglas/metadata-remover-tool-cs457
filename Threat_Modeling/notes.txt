@@ -55,5 +55,17 @@ and for tax and securites fraud in the US
 
 
 2016 Harvard Researchers expose Dark Web Vendors 
+https://medium.com/@roselisker/illuminating-the-dark-web-d088a9c80240#.61sbmcc2i
+https://securityaffairs.com/51418/deep-web/exif-metadata-darkweb.html
+*September 13 2016 
+    * Researchers asked this question:  Is it possible that the users of such sites are
+unwittingly revealing their location as they post images to the markets?
+    * Took EXIF data off of the photo listings on black market websites. 
+    * Looked for geotagged images 
+    * Used a collection of deep web scrapes 
+    * located 2,276 tagged images 
+    * Clusters of plotted locations showed continuous careless users
+    * 
+
 
 Spear Phishing
