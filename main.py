@@ -39,6 +39,7 @@ def stale_thumbnail(src_img: dict, image_path):
 
 # TODO: Change this to accept main args/run functions based on args. 
 def process_image(image_path, output_path):
+    """ Place holder for a driver function to process image(s) and remove metadata. """
     exif = piexif.load(image_path)
     exif = remove_thumbnail(exif)  # returns the modified exif dict
     piexif.insert(piexif.dump(exif), image_path, output_path)
