@@ -2,6 +2,7 @@ import argparse
 import piexif
 from pathlib import Path
 from PIL import Image
+import secrets
 
 
 def format_metadata_value(value):
@@ -63,6 +64,33 @@ def view_metadata(image_path):
         print(f"Could not read image metadata: {error}")
 
 
+def get_output_path(image_path, output_path=None, random_name=False):
+    image_path = Path(image_path)
+
+    if random_name:
+        filename = f"{secrets.token_hex(8)}{image_path.suffix.lower()}"
+        return image_path.with_name(filename)
+    if output_path:
+        return Path(output_path)
+    return image_path.with_name(f"cleaned_{image_path.name}")
+
+
+def check_output_path(input_path, output_path):
+    input_path = Path(input_path).resolve()
+    output_path = Path(output_path).resolve()
+
+    if input_path == output_path:
+        raise ValueError(
+            "Output path cannot be the same as the original image."
+        )
+
+    if output_path.exists():
+        raise ValueError(
+            f"Output file already exists: {output_path}"
+        )
+
+    return output_path
+
 def main():
     parser = argparse.ArgumentParser(
         description="CS457 Image Metadata Remover Tool"
@@ -72,8 +100,32 @@ def main():
         metavar="PATH",
         help="View metadata from a JPEG file or a directory of JPEGs"
     )
+    parser.add_argument(
+        "--output",
+        metavar="PATH",
+        help="Output filename or directory for cleaned JPEG images"
+    )
+    parser.add_argument(
+        "--random-name",
+        action="store_true",
+        help="Generate a randomized filename for cleaned JPEG images"
+    )
+    parser.add_argument(
+        "--clean",
+        metavar="PATH",
+        help="Remove supported metadata from a JPEG file or directory"
+    )
+
     args = parser.parse_args()
-    
+    if args.output and args.random_name:
+        parser.error(
+            "Cannot use --output and --random-name together. "
+            "Choose one."
+        )
+    if args.view and args.clean:
+        parser.error(
+            "Cannot use --view and --clean together. Choose one."
+        )   
     if args.view:
         input_path = Path(args.view)
         if input_path.is_dir():
@@ -100,7 +152,50 @@ def main():
                 view_metadata(image_path)
             except ValueError as error:
                 parser.error(str(error))
+    
+    if args.clean:
+        input_path = Path(args.clean)
 
+        if input_path.is_dir():
+            images = sorted(
+                file for file in input_path.iterdir()
+                if file.is_file()
+                and file.suffix.lower() in (".jpg", ".jpeg")
+            )
+            if not images:
+                print("No JPEG images found in the directory.")
+            else:
+                print(f"Found {len(images)} JPEG image(s) to clean.")
+            output_directory = (
+                Path(args.output)
+                if args.output
+                else input_path / "cleaned"
+            )
+            for image in images:
+                try:
+                    validate_jpeg(image)
+                    output_file = output_directory / get_output_path(
+                        image,
+                        random_name=args.random_name
+                    ).name
+                    output_file = check_output_path(image, output_file)
+                    print(f"Ready to clean: {image.name}")
+                    print(f"Output will be: {output_file}")
+                except ValueError as error:
+                    print(f"Skipping {image.name}: {error}")
+        else:
+            try:
+                image_path = validate_jpeg(input_path)
+                output_file = get_output_path(
+                    image_path,
+                    output_path=args.output,
+                    random_name=args.random_name
+                )
+                output_file = check_output_path(image_path, output_file)
+                print(f"Ready to clean: {image_path}")
+                print(f"Output will be: {output_file}")
+            except ValueError as error:
+                parser.error(str(error))
 
 if __name__ == "__main__":
     main()
