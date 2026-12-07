@@ -5,7 +5,7 @@ import piexif # pip install piexif
 import pathlib
 import os
 
-
+""" Helper class for removing embedded thumbnails from images. """
 
 
 
