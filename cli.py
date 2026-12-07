@@ -1,11 +1,47 @@
 import argparse
 import piexif
+from pathlib import Path
+from PIL import Image
+
+
+def format_metadata_value(value):
+    if isinstance(value, bytes):
+        try:
+            return value.decode("utf-8").rstrip("\x00")
+        except UnicodeDecodeError:
+            return f"<Binary data: {len(value)} bytes>"
+    if (
+        isinstance(value, tuple)
+        and len(value) == 2
+        and all(isinstance(num, int) for num in value)
+    ):
+        numerator, denominator = value
+        if denominator == 0:
+            return "Undefined (division by zero)"
+        return round(numerator / denominator, 7)
+    return value
+
+
+def validate_jpeg(image_path):
+    path = Path(image_path)
+
+    if not path.is_file():
+        raise ValueError(f"File does not exist: {image_path}")
+    if path.suffix.lower() not in (".jpg", ".jpeg"):
+        raise ValueError("Only JPEG (.jpg and .jpeg) files are supported.")
+    try:
+        with Image.open(path) as img:
+            if img.format != "JPEG":
+                raise ValueError("The selected file is not a valid JPEG.")
+            img.verify()
+    except (OSError, SyntaxError) as error:
+        raise ValueError(f"Cannot open JPEG file: {error}") from error
+    return path
 
 
 def view_metadata(image_path):
     try:
-        exif_data = piexif.load(image_path)
-
+        exif_data = piexif.load(str(image_path))
         found_metadata = False
 
         for category, tags in exif_data.items():
@@ -17,7 +53,7 @@ def view_metadata(image_path):
                         tag_id, {}
                     ).get("name", str(tag_id))
 
-                    print(f"{tag_name}: {value}")
+                    print(f"{tag_name}: {format_metadata_value(value)}")
                     found_metadata = True
 
         if not found_metadata:
@@ -38,8 +74,12 @@ def main():
     )
     args = parser.parse_args()
     if args.view:
-        print(f"Viewing metadata for: {args.view}")
-        view_metadata(args.view)
+        try:
+            image_path = validate_jpeg(args.view)
+            print(f"Viewing metadata for: {image_path}")
+            view_metadata(image_path)
+        except ValueError as error:
+            parser.error(str(error))
 
 if __name__ == "__main__":
     main()
