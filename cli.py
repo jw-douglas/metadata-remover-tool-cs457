@@ -69,17 +69,38 @@ def main():
     )
     parser.add_argument(
         "--view",
-        metavar="IMAGE",
-        help="View JPEG metadata without modifying the image"
+        metavar="PATH",
+        help="View metadata from a JPEG file or a directory of JPEGs"
     )
     args = parser.parse_args()
+    
     if args.view:
-        try:
-            image_path = validate_jpeg(args.view)
-            print(f"Viewing metadata for: {image_path}")
-            view_metadata(image_path)
-        except ValueError as error:
-            parser.error(str(error))
+        input_path = Path(args.view)
+        if input_path.is_dir():
+            images = sorted(
+                file for file in input_path.iterdir()
+                if file.is_file()
+                and file.suffix.lower() in (".jpg", ".jpeg")
+            )
+            if not images:
+                print("No JPEG images found in the directory.")
+            for image in images:
+                print(f"\n{'=' * 50}")
+                print(f"Viewing metadata for: {image}")
+                print("=" * 50)
+                try:
+                    validated_image = validate_jpeg(image)
+                    view_metadata(validated_image)
+                except (ValueError, OSError) as error:
+                    print(f"Skipping {image.name}: {error}")
+        else:
+            try:
+                image_path = validate_jpeg(input_path)
+                print(f"Viewing metadata for: {image_path}")
+                view_metadata(image_path)
+            except ValueError as error:
+                parser.error(str(error))
+
 
 if __name__ == "__main__":
     main()
