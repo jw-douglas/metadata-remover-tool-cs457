@@ -91,6 +91,23 @@ def check_output_path(input_path, output_path):
 
     return output_path
 
+def get_selected_categories(args):
+    categories = []
+
+    if args.gps:
+        categories.append("GPS")
+
+    if args.date:
+        categories.append("Date/Time")
+
+    if args.camera:
+        categories.append("Camera")
+
+    if not categories:
+        categories.append("All")
+
+    return categories
+
 def main():
     parser = argparse.ArgumentParser(
         description="CS457 Image Metadata Remover Tool"
@@ -115,8 +132,28 @@ def main():
         metavar="PATH",
         help="Remove supported metadata from a JPEG file or directory"
     )
+    parser.add_argument(
+        "--gps",
+        action="store_true",
+        help="Remove GPS and location metadata"
+    )
+    parser.add_argument(
+        "--date",
+        action="store_true",
+        help="Remove date and time metadata"
+    )
+    parser.add_argument(
+        "--camera",
+        action="store_true",
+        help="Remove camera and lens metadata"
+    )
 
     args = parser.parse_args()
+
+    if (args.gps or args.date or args.camera) and not args.clean:
+        parser.error(
+            "--gps, --date, and --camera can only be used with --clean."
+        )
     if args.output and args.random_name:
         parser.error(
             "Cannot use --output and --random-name together. "
@@ -154,6 +191,8 @@ def main():
                 parser.error(str(error))
     
     if args.clean:
+        selected_categories = get_selected_categories(args)
+        print(f"Selected metadata categories: {', '.join(selected_categories)}")
         input_path = Path(args.clean)
 
         if input_path.is_dir():
