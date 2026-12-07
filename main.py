@@ -5,37 +5,7 @@ import piexif # pip install piexif
 import pathlib
 import os
 import argparse
-
-
-def remove_thumbnail(src_img):    
-    """ Removes embedded thumbnail from an image targeting the exif thumbnail data."""
-
-    # Drops thumbnail and 1st IFD data from the exif data
-    if src_img["thumbnail"] is not None:
-        src_img["thumbnail"] = None  
-        src_img["1st"] = {}     
-    else:
-        print("No thumbnail found in EXIF data.")
-
-    return src_img
-
-def stale_thumbnail(src_img: dict, image_path):
-    """ Checks if a thumbnail is present but possible stale"""
-
-    # TODO: do we want this? Use this to check if a thumbnail is stale before removing? 
-    # TODO: If we keep this, may want to implement a way to remake the thumbnail.
-    thumb_bytes = src_img.get("thumbnail")
-    if not thumb_bytes:
-        print("No thumbnail found in EXIF data.")
-        return False # No thumbnail
-
-    thumbnail = Image.open(io.BytesIO(thumb_bytes)).convert("L")
-    main = Image.open(image_path).convert("L")
-
-    if abs(thumbnail.width / thumbnail.height - main.width / main.height) > 0.03: # Determine if this is a good value
-        return True # Stale thumbnail
-    else:
-        return False # Thumbnail is not stale
+from thumbnail_remover import remove_thumbnail
 
 # TODO: Change this to accept main args/run functions based on args. 
 def process_image(image_path, output_path):
@@ -82,7 +52,7 @@ def main():
     args = parser.parse_args()
     print(str(args)) # To test args as they come in TODO remove later
 
-    # TODO maybe?: Streamline this and maybe abstract to function
+    # If a path is provided 
     if args.path:
         path = os.path.abspath(args.path)
         cleaned_dir = os.path.join(path, "cleaned")
@@ -94,6 +64,7 @@ def main():
                 process_image(os.path.join(path, file), output_path)
                 print(f"Processed {file} and saved to {output_path}")
 
+    # If a single image is provided
     if args.image:
         image_path = os.path.abspath(args.image)
         
@@ -105,6 +76,7 @@ def main():
         process_image(image_path, output_path)
         print(f"Processed {image_path} and saved to {output_path}")
 
+    # If no path or image is provided, process all images in the current working directory
     if not args.path and not args.image:
         cwd = os.getcwd()
         for file in os.listdir(cwd):
