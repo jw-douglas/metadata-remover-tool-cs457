@@ -225,5 +225,6 @@ notes.txt
 threat_model.pages
 outline.txt
 
-output_images/
-test_images/
+# This directories contain test images, be sure to clean these before commiting anything
+# output_images/
+# test_images/

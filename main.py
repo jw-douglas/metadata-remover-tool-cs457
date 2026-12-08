@@ -71,7 +71,13 @@ def main():
         if args.output:
             output_path = os.path.abspath(args.output)
         else:
-            output_path = os.path.join(os.path.dirname(image_path), "cleaned_" + os.path.basename(image_path))
+            image_name = os.path.basename(image_path)
+            name, extension = os.path.splitext(image_name)
+
+            output_dir = os.path.join(os.path.dirname(image_path), "output_images")
+            os.makedirs(output_dir, exist_ok=True)
+
+        output_path = os.path.join(output_dir, f"{name}_cleaned{extension}")
         
         process_image(image_path, output_path)
         print(f"Processed {image_path} and saved to {output_path}")
