@@ -5,14 +5,14 @@ import piexif # pip install piexif
 import pathlib
 import os
 import argparse
-from thumbnail_remover import remove_thumbnail
+from thumbnail import remove_thumbnail_file
 
 # TODO: Change this to accept main args/run functions based on args. 
 def process_image(image_path, output_path):
     """ Place holder for a driver function to process image(s) and remove metadata. """
-    exif = piexif.load(image_path)
-    exif = remove_thumbnail(exif)  # returns the modified exif dict
-    piexif.insert(piexif.dump(exif), image_path, output_path)
+    
+    # todo add an if or some sort of flag to check if we want to remove the thumbnail or not.
+    return remove_thumbnail_file(image_path, output_path)  # returns modified image bytes with thumbnail removed.
 
 def path_exists(path):
     """ Checks if the given path exists.
