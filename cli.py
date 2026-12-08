@@ -103,6 +103,9 @@ def get_selected_categories(args):
     if args.camera:
         categories.append("Camera")
 
+    if args.thumbnail:
+        categories.append("Thumbnail")
+
     if not categories:
         categories.append("All")
 
@@ -147,12 +150,17 @@ def main():
         action="store_true",
         help="Remove camera and lens metadata"
     )
+    parser.add_argument(
+        "--thumbnail",
+        action="store_true",
+        help="Remove thumbnail image data",
+    )
 
     args = parser.parse_args()
 
-    if (args.gps or args.date or args.camera) and not args.clean:
+    if (args.gps or args.date or args.camera or args.thumbnail) and not args.clean:
         parser.error(
-            "--gps, --date, and --camera can only be used with --clean."
+            "--gps, --date, --thumbnail, and --camera can only be used with --clean."
         )
     if args.output and args.random_name:
         parser.error(
