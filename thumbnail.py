@@ -29,25 +29,37 @@ def find_thumbnail_segment(src_bytes):
     
     # Skip the start of image marker
     position = 2 
+
+    # While not EOF, iterate over the file 
     while position + 4 <= len(src_bytes) and src_bytes[position] == 0xFF:
         marker_code = src_bytes[position + 1]
-        
+
+        # If at start of image data, return
         if marker_code == JPEG_MARKER_START_OF_SCAN:
             return None
-        
+
+        # Unpacks big endian (">H") struct ignoring th 2 byte markers in front
         (segment_length,) = struct.unpack(">H", src_bytes[position + 2:position + 4])
+        
+        # Segment data starts after the segment marker, validate header
         data_start = position + 4
         data_start_exif = src_bytes[data_start:data_start + len(EXIF_HEADER)] == EXIF_HEADER
+        
+        # If valid validate markers and return the start and end position of the thumbnail data
         if marker_code == JPEG_MARKER_APP1 and data_start_exif:
             return position, position + 2 + segment_length
+        
+        # Else iterate past this segment
         position += 2 + segment_length
+    
+    # Found nothing
     return None
 
 def remove_thumbnail(src_bytes):
     """ Gets """
 
     if src_bytes[0:2] != b'\xff\xd8':
-        raise ValueError("Source file is not a JPEG>")
+        raise ValueError("Source file is not a JPEG")
     
     thumbnail_segment  = find_thumbnail_segment(src_bytes)
     
