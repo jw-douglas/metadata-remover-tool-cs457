@@ -2,6 +2,7 @@ import tempfile
 import shutil
 from cleaner import clean_gps, clean_date, clean_camera, clean_all
 from thumbnail import remove_thumbnail_file
+from compare import get_jpeg_fingerprint
 import argparse
 import piexif
 from pathlib import Path
@@ -152,6 +153,27 @@ def clean_image(image_path, output_path, categories):
 
     print(f"Removed: {', '.join(categories)}")
     print(f"Cleaned image saved to: {output_path}")
+    warn_trailing_data(output_path)
+
+
+def warn_trailing_data(image_path):
+    try:
+        fingerprint = get_jpeg_fingerprint(str(image_path))
+        trailing_bytes = fingerprint["trailing_bytes"]
+
+        if trailing_bytes > 0:
+            print(
+                f"WARNING: {image_path} contains "
+                f"{trailing_bytes:,} bytes of data after "
+                "the JPEG end marker."
+            )
+            print(
+                "This extra data may contain embedded media "
+                "or information not removed by the cleaner."
+            )
+
+    except (OSError, ValueError) as error:
+        print(f"WARNING: Could not inspect trailing data: {error}")
 
 def main():
     parser = argparse.ArgumentParser(
@@ -199,7 +221,10 @@ def main():
     )
 
     args = parser.parse_args()
-
+    if (args.output or args.random_name) and not args.clean:
+        parser.error(
+            "--output and --random-name can only be used with --clean."
+        )
     if (args.gps or args.date or args.camera or args.thumbnail) and not args.clean:
         parser.error(
             "--gps, --date, --thumbnail, and --camera can only be used with --clean."
