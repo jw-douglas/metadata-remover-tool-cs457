@@ -1,3 +1,7 @@
+import tempfile
+import shutil
+from cleaner import clean_gps, clean_date, clean_camera, clean_all
+from thumbnail import remove_thumbnail_file
 import argparse
 import piexif
 from pathlib import Path
@@ -110,6 +114,44 @@ def get_selected_categories(args):
         categories.append("All")
 
     return categories
+
+
+def clean_image(image_path, output_path, categories):
+    cleaners = {
+        "GPS": clean_gps,
+        "Date/Time": clean_date,
+        "Camera": clean_camera,
+        "Thumbnail": remove_thumbnail_file,
+        "All": clean_all,
+    }
+
+    if categories == ["All"]:
+        selected_cleaners = [clean_all, remove_thumbnail_file]
+    else:
+        selected_cleaners = [
+            cleaners[category]
+            for category in categories
+            if category in cleaners
+        ]
+    if not selected_cleaners:
+        raise ValueError(
+            "No supported cleaning categories were selected."
+        )
+
+    image_path = Path(image_path)
+    output_path = Path(output_path)
+
+    with tempfile.TemporaryDirectory() as temp_dir:
+        current_image = image_path
+        for index, cleaner in enumerate(selected_cleaners):
+            temp_output = Path(temp_dir) / f"step_{index}.jpg"
+
+            cleaner(str(current_image), str(temp_output))
+            current_image = temp_output
+        shutil.copy2(current_image, output_path)
+
+    print(f"Removed: {', '.join(categories)}")
+    print(f"Cleaned image saved to: {output_path}")
 
 def main():
     parser = argparse.ArgumentParser(
@@ -228,6 +270,8 @@ def main():
                     output_file = check_output_path(image, output_file)
                     print(f"Ready to clean: {image.name}")
                     print(f"Output will be: {output_file}")
+                    output_file.parent.mkdir(parents=True, exist_ok=True)
+                    clean_image(image, output_file, selected_categories)
                 except ValueError as error:
                     print(f"Skipping {image.name}: {error}")
         else:
@@ -241,6 +285,7 @@ def main():
                 output_file = check_output_path(image_path, output_file)
                 print(f"Ready to clean: {image_path}")
                 print(f"Output will be: {output_file}")
+                clean_image(image_path, output_file, selected_categories)
             except ValueError as error:
                 parser.error(str(error))
 
