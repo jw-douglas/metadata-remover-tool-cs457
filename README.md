@@ -18,6 +18,17 @@ Python tool for the viewing, removal, and comparison of JPEG metadata removal to
     ``` bash
     pip install -r requirements.txt
     ```
+### ExifTool Installation (Required for `compare.py`)
+
+Install ExifTool using the command for your operating system:
+
+- **Windows (PowerShell):** `winget install --id OliverBetz.ExifTool --exact`
+- **macOS (Homebrew):** `brew install exiftool`
+- **Linux (Ubuntu/Debian):** `sudo apt update && sudo apt install -y libimage-exiftool-perl`
+
+After installation, run `exiftool -ver` to verify that ExifTool is installed correctly.
+
+For other installation methods, visit the [official ExifTool website](https://exiftool.org/install.html).
 
 ### Metadata Tool Usage `cli.py`
 
