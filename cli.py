@@ -297,7 +297,7 @@ def main():
                     print(f"Output will be: {output_file}")
                     output_file.parent.mkdir(parents=True, exist_ok=True)
                     clean_image(image, output_file, selected_categories)
-                except ValueError as error:
+                except (ValueError, OSError) as error:
                     print(f"Skipping {image.name}: {error}")
         else:
             try:
@@ -311,8 +311,8 @@ def main():
                 print(f"Ready to clean: {image_path}")
                 print(f"Output will be: {output_file}")
                 clean_image(image_path, output_file, selected_categories)
-            except ValueError as error:
-                parser.error(str(error))
+            except (ValueError, OSError) as error:
+                parser.error(f"Could not clean image: {error}")
 
 if __name__ == "__main__":
     main()
