@@ -28,7 +28,7 @@ Python tool for the viewing, removal, and comparison of JPEG metadata removal to
 | --random-name | N/A | Generate a randomized filename for cleaned JPEG images |
 | --clean | path | Remove supported metadata from a JPEG file or directory, this with no other flags will remove all metadata |
 | --gps | N/A | Remove GPS and location metadata |
-| ---date | N/A | Remove date and time metadata |
+| --date | N/A | Remove date and time metadata |
 | --camera | N/A | Remove camera and lens metadata |
 | --thumbnail | N/A | Remove thumbnail image data |
 
