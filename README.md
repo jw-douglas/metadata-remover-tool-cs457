@@ -9,9 +9,15 @@ Python tool for the viewing, removal, and comparison of JPEG metadata removal to
 - Ensure Python 3 (3.12.x preferred) is installed on your machine.
 - Unzip MetadataTool package into directory of your choice.
 - Enter/Create Python virtual environment 
-  - Create with `python -m venv .venv` 
-  - Enter with `source .venv/bin/activate` Linux/Mac `.venv\Scripts\activate` Windows
-- Install package requirements in virtual environment: `pip install -r requirements.txt`
+    ``` bash
+    python -m venv .venv        # Install environment
+    source .venv/bin/activate   # Linux/Mac venv activation 
+    .venv\Scripts\activate      # Windows venv activation
+    ```
+- Install package requirements in virtual environment:
+    ``` bash
+    pip install -r requirements.txt
+    ```
 
 ### Metadata tool usageL `cli.py`
 
@@ -30,7 +36,7 @@ Python tool for the viewing, removal, and comparison of JPEG metadata removal to
 
 ### Example usage:
 ``` bash
-(.venv):$ python cli.py --clean test_images --output cleaned_images --thumbnail 
+python cli.py --clean test_images --output cleaned_images --thumbnail 
 ```
 This will go through the images in `/test_images`, remove the EXIF thumbnail data, and save it to `/cleaned_images`.
 
