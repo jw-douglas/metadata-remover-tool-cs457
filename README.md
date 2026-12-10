@@ -13,14 +13,26 @@ Python tool for the viewing, removal, and comparison of JPEG metadata removal to
   - Enter with `source .venv/bin/activate` Linux/Mac `.venv\Scripts\activate` Windows
 - Install package requirements in virtual environment: `pip install -r requirements.txt`
 
-### Command Line Interface
+### Metadata tool usageL `cli.py`
 
-| Argument | Use | Description |
+| Argument | input | Description |
 |--|--|--|
-| `--view` |  |  |
-|  |  |  |
+| --view | path | View metadata from a JPEG file or a directory of JPEGs |
+| --output | path | Output filename or directory for cleaned JPEG images |
+| --random-name | N/A | Generate a randomized filename for cleaned JPEG images |
+| --clean | path | Remove supported metadata from a JPEG file or directory, this with no other flags will remove all metadata |
+| --gps | N/A | Remove GPS and location metadata |
+| ---date | N/A | Remove date and time metadata |
+| --camera | N/A | Remove camera and lens metadata |
+| --thumbnail | N/A | Remove thumbnail image data |
 
-### Use
+**Path arguments can be paths to individual images or paths to directories**
+
+### Example usage:
+``` bash
+(.venv):$ python cli.py --clean test_images --output cleaned_images --thumbnail 
+```
+This will go through the images in `/test_images`, remove the EXIF thumbnail data, and save it to `/cleaned_images`.
 
 ## Compare Tool
 
