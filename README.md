@@ -51,6 +51,60 @@ python cli.py --clean test_images --output cleaned_images --thumbnail
 ```
 This will go through the images in `/test_images`, remove the EXIF thumbnail data, and save it to `/cleaned_images`.
 
+## CLI Demonstration Screenshots
+
+The following screenshots demonstrate how to use the metadata remover and verify its results.
+
+### 1. CLI Help Menu
+
+```bash
+python cli.py --help
+```
+
+![CLI help menu](Documentation/Screenshots/01_cli_help.png)
+
+*Figure 1: Displays the available CLI arguments and their descriptions.*
+
+### 2. View Image Metadata
+
+```bash
+python cli.py --view test_images/20261202_145214.jpg
+```
+
+![View image metadata](Documentation/Screenshots/02_view_metadata.png)
+
+*Figure 2: Displays the EXIF metadata stored in a JPEG image without modifying the original file.*
+
+### 3. Remove GPS Metadata
+
+```bash
+python cli.py --clean test_images/20261202_145214.jpg --gps --output test_images/demo_gps_cleaned.jpg
+```
+
+![Remove GPS metadata](Documentation/Screenshots/03_remove_gps.png)
+
+*Figure 3: Removes supported GPS metadata from a JPEG image and saves a separate cleaned copy.*
+
+### 4. Remove Date/Time Metadata
+
+```bash
+python cli.py --clean test_images/20261202_145214.jpg --date --output test_images/demo_date_cleaned.jpg
+```
+
+![Remove date/time metadata](Documentation/Screenshots/04_remove_date.png)
+
+*Figure 4: The `--clean --date` command removes supported date and time metadata from a JPEG image. The results are verified using ExifTool, although some manufacturer-specific timestamps may remain.*
+
+### 5. Remove Camera Metadata
+
+```bash
+python cli.py --clean test_images/20261202_145214.jpg --camera --output test_images/demo_camera_cleaned.jpg
+```
+
+![Remove camera metadata](Documentation/Screenshots/05_remove_camera.png)
+
+*Figure 5: Removes supported camera information, including manufacturer and model details.*
+
 ### Output Files
 
 The tool saves cleaned images as new files without overwriting the originals.
