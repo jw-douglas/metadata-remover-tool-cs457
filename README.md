@@ -7,7 +7,7 @@ Python tool for the viewing, removal, and comparison of JPEG metadata removal to
 **This tool is intended for use with Python 3.X**
 
 - Ensure Python 3 (3.12.x preferred) is installed on your machine.
-- Unzip MetadataTool package into directory of your choice.
+- Download or extract the project ZIP into a folder of your choice, then open a terminal in that folder.
 - Enter/Create Python virtual environment 
     ``` bash
     python -m venv .venv        # Install environment
