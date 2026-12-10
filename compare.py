@@ -15,21 +15,24 @@ from rich import box
 from rich.console import Console
 from rich.table import Table
 
-# TODO: manually call our parser once it is completed.
+import tempfile
 
 
-# TODO: change these values off of my actual directories for final commit
+#TODO stitch these into one nice function call so I dont have to manually do it here.
+from thumbnail import remove_thumbnail_file
+from cleaner import clean_all
 
-ORIGINAL_IMAGE = r"C:\Users\hogeb\Downloads\IMG_4508.JPG"
-OUR_CLEANED_IMAGE = r"C:\Users\hogeb\Downloads\cleaned_pic.JPG"
+ORIGINAL_IMAGE = "test_images/20261202_145206_motion.jpg"
+EXIF_CLEANED_IMAGE = "cleaned_images/exiftool_cleaned_pic.JPG"
+OUR_CLEANED_IMAGE = "cleaned_images/our_cleaned_pic.JPG"
 
 # Leave blank to enter the MAT2 output path when prompted.
-MAT2_IMAGE = r"C:\Users\hogeb\Downloads\mat2_image.jpg"
+MAT2_IMAGE = "cleaned_images/20261202_145206_motion_mat2_cleaned.jpg"
 
 # ExifTool must be available on PATH.
 EXIFTOOL_COMMAND = "exiftool"
 
-# ---------- Face / person detection ----------
+
 # These are matched against the tag NAME (last part of the key) or the GROUP
 # part, not against values. Patterns are written to avoid hits such as
 # "Interface", "Surface" or "PersonalFunctions". Review hits manually: a
@@ -46,34 +49,125 @@ FACE_GROUP_PATTERNS = [
 
 # Focused ExifTool queries run against every image.
 EXIFTOOL_QUERIES = {
-    "gps": ["-gps:all"],
+    # GPS coordinates and related GPS information.
+    "gps": [
+        "-GPS:all",
+    ],
+
+    # Camera and lens identification.
+    # Includes standard camera tags and matching tags in other metadata groups.
     "camera": [
-        "-Make", "-Model", "-LensModel", "-LensInfo",
-        "-SerialNumber", "-BodySerialNumber", "-LensSerialNumber",
+        "-Make",
+        "-Model",
+        "-LensMake",
+        "-LensModel",
+        "-LensInfo",
+        "-LensSpecification",
+        "-SerialNumber",
+        "-BodySerialNumber",
+        "-LensSerialNumber",
+        "-CameraOwnerName",
     ],
+
+    # Conventional embedded thumbnail.
+    # This should not include MPF secondary images.
     "thumbnails": [
-        "-ThumbnailImage", "-PreviewImage",
-        "-MPImage*", "-OtherImage", "-JpgFromRaw",
+        "-ThumbnailImage",
     ],
-    "additional": ["-IPTC:all", "-Photoshop:all", "-Comment"],
+
+    # Other embedded previews. These may be larger than thumbnails
+    # and are not necessarily displayed as ordinary thumbnails.
+    "embedded_previews": [
+        "-PreviewImage",
+    ],
+
+    # Additional image data stored inside the file.
+    # MPImage* can include secondary JPEGs such as HDR gain maps.
+    "embedded_images": [
+        "-MPImage*",
+        "-OtherImage",
+        "-JpgFromRaw",
+    ],
+
+    # Embedded video data, including Samsung Motion Photos.
+    "embedded_video": [
+        "-EmbeddedVideoFile",
+        "-MotionPhotoAutoPlayVideo",
+    ],
+
+    # Metadata describing Motion Photos and their embedded components.
+    # These are indicators, not the actual embedded video/image data.
+    "motion_photo_metadata": [
+        "-XMP-GCamera:MotionPhoto",
+        "-XMP-GCamera:MotionPhotoVersion",
+        "-XMP-GContainer:ContainerDirectory",
+    ],
+
+    # IPTC, Photoshop Image Resource Blocks, and JPEG comments.
+    "additional": [
+        "-IPTC:all",
+        "-Photoshop:all",
+        "-Comment",
+    ],
+
+    # Author, creator, copyright, and ownership information.
     "author": [
-        "-Artist", "-Author", "-Creator", "-Copyright", "-By-line",
-        "-Credit", "-OwnerName", "-CameraOwnerName", "-Rights", "-XPAuthor",
+        "-Artist",
+        "-Author",
+        "-Creator",
+        "-Copyright",
+        "-By-line",
+        "-Credit",
+        "-OwnerName",
+        "-CameraOwnerName",
+        "-Rights",
+        "-XPAuthor",
     ],
+
+    # Capture, digitization, modification, and related timestamps.
     "timestamps": [
-        "-DateTimeOriginal", "-CreateDate", "-ModifyDate",
-        "-OffsetTime*", "-SubSecTime*",
+        "-DateTimeOriginal",
+        "-CreateDate",
+        "-ModifyDate",
+        "-DateCreated",
+        "-MetadataDate",
+        "-DateTimeDigitized",
+        "-GPSDateStamp",
+        "-GPSTimeStamp",
+        "-OffsetTime*",
+        "-SubSecTime*",
     ],
+
+    # Software identification and editing history.
     "software": [
-        "-Software", "-CreatorTool", "-ProcessingSoftware",
-        "-HistoryAgent", "-HistorySoftwareAgent",
+        "-Software",
+        "-CreatorTool",
+        "-ProcessingSoftware",
+        "-XMPToolkit",
+        "-HistorySoftwareAgent",
     ],
+
+    # Document and image identifiers.
     "unique_ids": [
-        "-ImageUniqueID", "-DocumentID", "-InstanceID", "-OriginalDocumentID",
+        "-ImageUniqueID",
+        "-DocumentID",
+        "-InstanceID",
+        "-OriginalDocumentID",
+        "-MediaUniqueID",
     ],
-    "xmp_makernotes": ["-XMP:all", "-MakerNotes:all"],
-    "icc": ["-ICC_Profile:all"],
+
+    # Broad checks for any remaining XMP or MakerNotes metadata.
+    "xmp_makernotes": [
+        "-XMP:all",
+        "-MakerNotes:all",
+    ],
+
+    # Embedded ICC color profile.
+    "icc": [
+        "-ICC_Profile:all",
+    ],
 }
+
 
 VERIFICATION_CATEGORIES = {
     "GPS metadata": "gps",
@@ -124,8 +218,6 @@ console = Console(markup=False)
 
 _seen_warnings = set()
 
-
-# ---------- General helpers ----------
 
 def format_value(value):
     """Convert a value into a readable string."""
@@ -189,9 +281,6 @@ def validate_jpeg(path):
         if file.read(3) != b"\xFF\xD8\xFF":
             raise ValueError(f"Invalid JPEG file: {path}")
 
-
-# ---------- Metadata inspection ----------
-
 def is_structural(key, ignored_groups=IGNORED_GROUPS):
     """True for file-level or structural fields that are not embedded metadata."""
     parts = key.split(":")
@@ -245,8 +334,6 @@ def inspect_metadata(metadata, path):
 
     return inspection
 
-
-# ---------- JPEG image data fingerprint ----------
 
 def sha256(data):
     """Return the SHA-256 hex digest of the supplied bytes."""
@@ -389,8 +476,6 @@ def verify_image_data(original_fp, cleaned_fp):
     }
 
 
-# ---------- Cleaning and input ----------
-
 def clean_with_exiftool(original_path, output_path):
     """Create a cleaned copy using ExifTool."""
     print("\n========== EXIFTOOL METADATA REMOVAL ==========")
@@ -443,9 +528,6 @@ def load_record(path):
         "inspection": inspect_metadata(metadata, path),
         "fingerprint": get_jpeg_fingerprint(path),
     }
-
-
-# ---------- Reports ----------
 
 def get_status(key, original, cleaned):
     """Classify how one metadata field changed."""
@@ -769,8 +851,23 @@ def run_analysis():
 
     image_records = {"ORIGINAL": load_record(ORIGINAL_IMAGE)}
 
-    clean_with_exiftool(ORIGINAL_IMAGE, OUR_CLEANED_IMAGE)
-    image_records["EXIFTOOL"] = load_record(OUR_CLEANED_IMAGE)
+    clean_with_exiftool(ORIGINAL_IMAGE, EXIF_CLEANED_IMAGE)
+    image_records["EXIFTOOL"] = load_record(EXIF_CLEANED_IMAGE)
+
+    our_output = clean_with_our_tool(
+        ORIGINAL_IMAGE,
+        OUR_CLEANED_IMAGE
+    )
+    image_records["OUR TOOL"] = load_record(our_output)
+
+    # Run ExifTool separately for comparison.
+    exiftool_output = "cleaned_images/exiftool_cleaned_pic.JPG"
+
+    clean_with_exiftool(
+        ORIGINAL_IMAGE,
+        exiftool_output
+    )
+    image_records["EXIFTOOL"] = load_record(exiftool_output)
 
     for image in get_images():
         image_records[image["label"]] = load_record(image["path"])
@@ -792,6 +889,40 @@ def run_analysis():
 
     print("\n========== ANALYSIS COMPLETE ==========")
 
+def clean_with_our_tool(original_path, output_path):
+    """Remove embedded thumbnails and selected metadata."""
+
+    original_path = str(original_path)
+    output_path = str(output_path)
+
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+
+    if os.path.exists(output_path):
+        os.remove(output_path)
+
+    # Use a temporary directory for the intermediate image.
+    with tempfile.TemporaryDirectory() as temp_dir:
+        thumbnail_path = os.path.join(
+            temp_dir, "thumbnail_removed.jpg"
+        )
+
+ 
+        remove_thumbnail_file(
+            original_path,
+            thumbnail_path
+        )
+
+   
+        clean_all(
+            thumbnail_path,
+            output_path
+        )
+
+    validate_jpeg(output_path)
+
+    print(f"Our cleaned image created: {output_path}")
+
+    return output_path
 
 def parse_args():
     """Read command-line options."""
